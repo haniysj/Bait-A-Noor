@@ -16,7 +16,6 @@
 <meta name="apple-mobile-web-app-title" content="Bait Al Noor">
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script src="/alerts.js"></script>
-<script src="/sms.js"></script>
 <style>
 /* App lock (fingerprint / face) */
 #lockScreen{display:none; position:fixed; inset:0; z-index:9999; background:radial-gradient(circle at 50% 30%, #1f3a37 0%, var(--bg-2) 70%); color:var(--sand); align-items:center; justify-content:center; padding:24px; font-family:'Cairo',sans-serif;}
@@ -386,39 +385,6 @@ input:focus, select:focus, textarea:focus{outline:none; border-color:var(--amber
 .muted{color:var(--sand-dim);}
 .fab-space{height:6px;}
 ::-webkit-scrollbar{width:0;height:0;}
-/* Expenses */
-@media (max-width:560px){ nav.tabbar{padding-left:2px; padding-right:2px;} nav.tabbar button{padding:6px 6px; font-size:10.5px; min-width:0; flex:1;} }
-.exp-total{display:flex; align-items:flex-end; justify-content:space-between; gap:10px; flex-wrap:wrap;}
-.exp-total .big{font-family:'Cairo'; font-weight:800; font-size:28px; color:var(--sand); line-height:1.1;}
-.exp-total .big .money{gap:6px;}
-.exp-sub{font-size:12px; color:var(--sand-dim); margin-top:4px;}
-.exp-bars{margin-top:14px; display:flex; flex-direction:column; gap:9px;}
-.exp-bar{display:grid; grid-template-columns:22px minmax(0,1fr) auto; gap:8px; align-items:center; font-size:12.5px;}
-.exp-bar .lbl{display:flex; flex-direction:column; gap:4px; min-width:0;}
-.exp-bar .lbl span{white-space:nowrap; overflow:hidden; text-overflow:ellipsis; color:var(--sand);}
-.exp-bar .track{height:6px; border-radius:6px; background:var(--bg-2); overflow:hidden;}
-.exp-bar .fill{height:100%; border-radius:6px;}
-.exp-bar .amt{font-family:'Cairo'; font-weight:700; color:var(--sand); white-space:nowrap;}
-.exp-day{display:flex; justify-content:space-between; font-size:11.5px; color:var(--amber-2); font-weight:700; margin:14px 0 2px; padding:0 4px;}
-.exp-day:first-of-type{margin-top:4px;}
-.exp-row{display:flex; align-items:center; gap:11px; padding:10px 4px; border-bottom:1px solid var(--line); cursor:pointer; border-radius:10px;}
-.exp-row:last-child{border-bottom:none;}
-.exp-row:active{background:rgba(224,164,88,0.06);}
-.cat-ic{width:34px; height:34px; border-radius:11px; display:flex; align-items:center; justify-content:center; flex-shrink:0;}
-.exp-main{flex:1; min-width:0;}
-.exp-merchant{font-weight:700; font-size:13.5px; color:var(--sand); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-.exp-meta{font-size:11.5px; color:var(--sand-dim); margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
-.exp-amt{font-family:'Cairo'; font-weight:700; font-size:15px; color:var(--amber-2); white-space:nowrap;}
-.exp-row.refund .exp-amt{color:var(--good);}
-.exp-src{display:inline-flex; align-items:center; gap:3px;}
-.unparsed{background:var(--bg-2); border:1px solid var(--line); border-radius:12px; padding:10px; margin-bottom:8px; font-size:12px; color:var(--sand-dim); line-height:1.5;}
-.unparsed .btn-row{margin-top:8px;}
-.sms-preview{margin-top:10px; padding:10px; border-radius:12px; background:var(--bg-2); border:1px solid var(--line); font-size:12.5px; color:var(--sand-dim); min-height:20px;}
-.sms-preview.ok{border-color:rgba(127,194,155,.5);} .sms-preview.bad{border-color:rgba(224,113,95,.5);}
-.sms-preview b{color:var(--sand);}
-.webhook{word-break:break-all; font-family:monospace; font-size:11px; background:var(--bg-2); border:1px solid var(--line); border-radius:10px; padding:8px 10px; color:var(--sand); margin-bottom:8px;}
-.exp-banner{font-size:11.5px; color:var(--amber-2); background:rgba(224,164,88,.1); border:1px solid rgba(224,164,88,.3); border-radius:10px; padding:7px 10px; margin-bottom:12px;}
-@media (min-width:1024px){ #view-expenses.active{display:grid; grid-template-columns:1fr 1.3fr; gap:0 18px; align-items:start;} #view-expenses > .year-chip-row, #view-expenses > .exp-banner{grid-column:1 / -1;} }
 /* Ownership document */
 .car-head-btns{display:flex; align-items:center; gap:2px;}
 .car-eye.off{opacity:.35;}
@@ -623,8 +589,6 @@ input:focus, select:focus, textarea:focus{outline:none; border-color:var(--amber
     <section class="view" id="view-cars"></section>
     <!-- APPOINTMENTS -->
     <section class="view" id="view-appts"></section>
-    <!-- EXPENSES -->
-    <section class="view" id="view-expenses"></section>
     <footer class="app-footer">Prepared by: Hani Al Ghatrifi &middot; &copy; 2026</footer>
   </main>
 
@@ -644,10 +608,6 @@ input:focus, select:focus, textarea:focus{outline:none; border-color:var(--amber
     <button data-view="appts" class="tab-btn">
       <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
       Appointments
-    </button>
-    <button data-view="expenses" class="tab-btn">
-      <svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19"/><path d="M6.5 15h4"/></svg>
-      Expenses
     </button>
   </nav>
 </div>
@@ -942,7 +902,6 @@ async function init(){
   try{ renderCars(); }catch(e){ console.error('renderCars failed', e); }
   try{ renderHome(); }catch(e){ console.error('renderHome failed', e); }
   refreshAlerts();
-  loadExpenses();
   if(location.hash==='#alerts') openAlertsFromHash();
   window.addEventListener('hashchange', ()=>{ if(location.hash==='#alerts') openAlertsFromHash(); });
   setInterval(refreshAlerts, 60*60*1000);
@@ -961,8 +920,7 @@ function bindNav(){
       viewEl.classList.remove('slide-next','slide-prev');
       viewEl.classList.add('active');
       if(swipeDir){ void viewEl.offsetWidth; viewEl.classList.add('slide-'+swipeDir); swipeDir = null; }
-      if(v==='expenses') loadExpenses();
-      const titles = {home:['Dashboard','Home bills & car tracking'], bills:['Bills','Monthly home consumption'], cars:['Cars','Service, insurance, tires & expenses'], appts:['Appointments','Upcoming dates & reminders'], expenses:['Expenses','Spending from bank SMS']};
+      const titles = {home:['Dashboard','Home bills & car tracking'], bills:['Bills','Monthly home consumption'], cars:['Cars','Service, insurance, tires & expenses'], appts:['Appointments','Upcoming dates & reminders']};
       document.getElementById('headerTitle').textContent = titles[v][0];
       document.getElementById('headerSub').textContent = titles[v][1];
     });
@@ -1424,15 +1382,18 @@ function openBillSheet(year, month){
   CATS.forEach(c=>{
     const amountEl = document.getElementById('f-'+c.key);
     const dateEl = document.getElementById('f-'+c.key+'Date');
+    // Today's date is filled in only once: the first time an amount is entered for a bill
+    // that had none. Changing the amount later (on any day) never changes the payment date.
+    const startedEmpty = amountEl.value === '';
+    let keptDate = dateEl.value;              // the saved / chosen date, kept while the amount is retyped
     amountEl.addEventListener('input', ()=>{
-      // the date field only ever holds a value when there's an amount:
-      // empty amount → date clears; amount typed → date defaults to today (if not already set)
-      if(amountEl.value === ''){ dateEl.value = ''; }
-      else if(dateEl.value === ''){ dateEl.value = todayISO(); }
+      if(amountEl.value === ''){ dateEl.value = ''; }                           // no amount → no date (restored if retyped)
+      else if(dateEl.value === ''){ dateEl.value = keptDate || (startedEmpty ? todayISO() : ''); }
+      if(dateEl.value) keptDate = dateEl.value;
       syncDateDisplay('f-'+c.key+'Date');
       debouncedPersist();
     });
-    dateEl.addEventListener('change', ()=>{ syncDateDisplay('f-'+c.key+'Date'); persist(); });
+    dateEl.addEventListener('change', ()=>{ keptDate = dateEl.value; syncDateDisplay('f-'+c.key+'Date'); persist(); });
   });
 
   document.getElementById('doneBillBtn').addEventListener('click', closeSheet);
@@ -1796,12 +1757,6 @@ function openBackupSheet(){
       <button class="btn" id="lockBtn" style="display:none;"></button>
     </div>
     <div class="set-sec">
-      <div class="set-h">${icon('sms',16)} Bank SMS tracking</div>
-      <div class="field-hint" id="smsHint">Loading…</div>
-      <div class="webhook" id="smsHook" style="display:none;"></div>
-      <button class="btn small ghost" id="smsCopy" style="display:none;">${icon('copy',14)} Copy link</button>
-    </div>
-    <div class="set-sec">
     <div class="set-h">${icon('archiveBox',16)} Backup & Restore</div>
     <div class="field-hint" style="margin-bottom:14px;">Save a restore point of all your bills, cars and appointments, or restore from a previous backup file.</div>
     <button class="btn block" id="exportBtn">${icon('download',15)} Export backup</button>
@@ -1822,8 +1777,7 @@ function openBackupSheet(){
         exportedAt: now.toISOString(),
         bills: BILLS,
         cars: CARS,
-        appts: APPTS,
-        expenses: EXP.items
+        appts: APPTS
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
       const url = URL.createObjectURL(blob);
@@ -1862,7 +1816,6 @@ function openBackupSheet(){
         CARS = parsed.cars || [];
         CARS.forEach(c=>{ if(!c.battery) c.battery=[]; if(c.sold===undefined) c.sold=false; });
         if(Array.isArray(parsed.appts)) APPTS = parsed.appts;
-        if(Array.isArray(parsed.expenses)){ try{ await expApi('PUT', {replaceAll: parsed.expenses}); await loadExpenses(); }catch(e){ console.error('expenses restore failed', e); } }
         await storeSet('bills', BILLS);
         await storeSet('cars', CARS);
         await storeSet('appts', APPTS);
@@ -2117,7 +2070,7 @@ function openAlertsSheet(){
   document.getElementById('alertsCloseBtn').addEventListener('click', closeSheet);
 }
 /* ============ SWIPE between main pages (phone) ============ */
-const VIEW_ORDER = ['home','bills','cars','appts','expenses'];
+const VIEW_ORDER = ['home','bills','cars','appts'];
 let swipeDir = null;
 (function enableSwipe(){
   const main = document.querySelector('main');
@@ -2242,7 +2195,7 @@ async function updateNotifUI(){
   }
 }
 function bindSettingsExtras(){
-  updateInstallUI(); updateNotifUI(); updateSmsUI(); updateLockUI();
+  updateInstallUI(); updateNotifUI(); updateLockUI();
   const ib = document.getElementById('installBtn');
   if(ib) ib.addEventListener('click', async ()=>{
     if(!deferredInstall) return updateInstallUI();
@@ -2446,225 +2399,6 @@ document.getElementById('dvZoomIn').addEventListener('click', ()=> zoomDoc(0.5))
 document.getElementById('dvZoomOut').addEventListener('click', ()=> zoomDoc(-0.5));
 document.getElementById('dvShare').addEventListener('click', shareDoc);
 document.addEventListener('keydown', (e)=>{ if(e.key==='Escape' && !document.getElementById('docViewer').hidden) closeDocViewer(); });
-
-/* ================================================================
-   EXPENSES (bank SMS)
-================================================================= */
-let EXP = {items:[], unparsed:[], offline:false, loaded:false};
-let expMonth = null;
-const EXP_ICON = {food:'utensils', groceries:'cart', fuel:'fuel', shopping:'bag', health:'heart', bills:'receipt', car:'car', other:'wallet'};
-const expCats = ()=> (globalThis.BaitSMS ? BaitSMS.CATEGORIES : [{key:'other', label:'Other', color:'#c9c0ae'}]);
-const expCat = (k)=> expCats().find(c=> c.key===k) || expCats()[expCats().length-1];
-const nice = (s)=> globalThis.BaitSMS ? BaitSMS.titleCase(s) : s;
-const monthKey = (iso)=> (iso||'').slice(0,7);
-const monthLabel = (ym)=>{ const [y,m] = ym.split('-').map(Number); return `${MONTHS_AR[MONTHS[m-1]]} ${y}`; };
-function expAmountHtml(x){
-  const sign = x.type==='refund' ? '+' : '';
-  return x.currency==='OMR' || !x.currency ? `${sign}${money(x.amount)}` : `${sign}${esc(x.currency)} ${Number(x.amount).toFixed(2)}`;
-}
-async function expApi(method, body, query, retried){
-  const opts = {method, cache:'no-store', headers:{'x-app-key':getAppKey(false)}};
-  if(body){ opts.headers['Content-Type'] = 'application/json'; opts.body = JSON.stringify(body); }
-  const r = await fetch('/api/expenses'+(query||''), opts);
-  if(r.status===401 && !retried){ getAppKey(true); return expApi(method, body, query, true); }
-  if(!r.ok) throw new Error('HTTP '+r.status);
-  return r.json();
-}
-async function loadExpenses(){
-  try{
-    const d = await expApi('GET');
-    EXP = {items:d.items||[], unparsed:d.unparsed||[], rules:d.rules||{}, offline:false, loaded:true};
-    try{ localStorage.setItem('baitalnoor:expenses', JSON.stringify({items:EXP.items, unparsed:EXP.unparsed, rules:EXP.rules})); }catch(e){}
-  }catch(e){
-    let c = null; try{ c = JSON.parse(localStorage.getItem('baitalnoor:expenses')||'null'); }catch(_){}
-    EXP = {items:(c&&c.items)||EXP.items||[], unparsed:(c&&c.unparsed)||[], rules:(c&&c.rules)||{}, offline:true, loaded:true};
-  }
-  renderExpenses();
-}
-document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible' && currentView==='expenses') loadExpenses(); });
-
-function renderExpenses(){
-  const el = document.getElementById('view-expenses');
-  if(!el) return;
-  const now = monthKey(todayISO());
-  const months = [...new Set([now, ...EXP.items.map(x=> monthKey(x.date)).filter(Boolean)])].sort().reverse();
-  if(!expMonth || !months.includes(expMonth)) expMonth = now;
-  const inMonth = (ym)=> EXP.items.filter(x=> monthKey(x.date)===ym);
-  const list = inMonth(expMonth).sort((a,b)=> (b.date+(b.time||'')).localeCompare(a.date+(a.time||'')));
-  const omr = (arr)=> arr.filter(x=> (x.currency||'OMR')==='OMR').reduce((s,x)=> s + (x.type==='refund' ? -x.amount : x.amount), 0);
-  const total = omr(list);
-  const [py, pm] = expMonth.split('-').map(Number);
-  const prevYm = pm===1 ? `${py-1}-12` : `${py}-${String(pm-1).padStart(2,'0')}`;
-  const prevTotal = omr(inMonth(prevYm));
-  let trend = '';
-  if(prevTotal > 0 && total > 0){
-    const pct = Math.round((total - prevTotal) / prevTotal * 100);
-    if(pct) trend = `<span class="kpi-trend ${pct>0?'up':'down'}">${icon(pct>0?'trendUp':'trendDown',11)} ${Math.abs(pct)}% vs ${MONTHS_AR[MONTHS[(pm+10)%12]].slice(0,3)}</span>`;
-  }
-  const foreign = {};
-  list.filter(x=> x.currency && x.currency!=='OMR').forEach(x=> foreign[x.currency] = (foreign[x.currency]||0) + (x.type==='refund' ? -x.amount : x.amount));
-  const byCat = {};
-  list.filter(x=> (x.currency||'OMR')==='OMR' && x.type!=='refund').forEach(x=> byCat[x.category] = (byCat[x.category]||0) + x.amount);
-  const cats = Object.entries(byCat).sort((a,b)=> b[1]-a[1]);
-  const maxCat = cats.length ? cats[0][1] : 1;
-  // group rows by day
-  let rows = '', lastDay = '';
-  list.forEach(x=>{
-    if(x.date !== lastDay){
-      lastDay = x.date;
-      const d = new Date(x.date+'T00:00:00');
-      const dayTotal = omr(list.filter(y=> y.date===x.date));
-      rows += `<div class="exp-day"><span>${WEEKDAYS[d.getDay()]} ${String(d.getDate()).padStart(2,'0')} ${MONTHS_AR[MONTHS[d.getMonth()]].slice(0,3)}</span><span>${money(dayTotal)}</span></div>`;
-    }
-    const c = expCat(x.category);
-    const meta = [x.time, x.card ? `Card ••${esc(x.card)}` : '', x.type==='refund' ? 'Refund' : '', x.source==='sms' ? 'SMS' : x.source==='paste' ? 'Pasted' : 'Manual', x.note ? esc(x.note) : ''].filter(Boolean).join(' · ');
-    rows += `<div class="exp-row ${x.type==='refund'?'refund':''}" data-exp="${esc(x.id)}">
-      <div class="cat-ic" style="background:${c.color}22; color:${c.color};">${icon(EXP_ICON[c.key]||'wallet',17)}</div>
-      <div class="exp-main"><div class="exp-merchant">${esc(nice(x.merchant))}</div><div class="exp-meta">${c.label} · ${meta}</div></div>
-      <div class="exp-amt">${expAmountHtml(x)}</div>
-    </div>`;
-  });
-  el.innerHTML = `
-    ${EXP.offline ? `<div class="exp-banner">Offline — showing the last saved list. New SMS will appear when you're back online.</div>` : ''}
-    <div class="year-chip-row">${months.map(m=> `<button class="year-chip ${m===expMonth?'active':''}" data-expmonth="${m}">${monthLabel(m)}</button>`).join('')}</div>
-    <div>
-      <div class="card">
-        <h3>${icon('wallet',15)} ${monthLabel(expMonth)}</h3>
-        <div class="exp-total"><div><div class="big">${money(total)}</div><div class="exp-sub">${list.length} transaction${list.length===1?'':'s'}${Object.keys(foreign).length ? ' · also '+Object.entries(foreign).map(([k,v])=> `${k} ${v.toFixed(2)}`).join(', ') : ''}</div></div>${trend}</div>
-        ${cats.length ? `<div class="exp-bars">${cats.map(([k,v])=>{ const c = expCat(k); return `
-          <div class="exp-bar"><span style="color:${c.color}; display:flex;">${icon(EXP_ICON[k]||'wallet',16)}</span>
-            <div class="lbl"><span>${c.label}</span><div class="track"><div class="fill" style="width:${Math.max(4, v/maxCat*100)}%; background:${c.color};"></div></div></div>
-            <span class="amt">${money(v)}</span></div>`; }).join('')}</div>` : ''}
-      </div>
-      <div class="btn-row" style="margin-bottom:14px;">
-        <button class="btn" id="expPasteBtn">${icon('sms',15)} Paste SMS</button>
-        <button class="btn ghost" id="expAddBtn">${icon('plus',15)} Add manually</button>
-      </div>
-      ${EXP.unparsed.length ? `<div class="card"><h3>${icon('sms',15)} Messages to review (${EXP.unparsed.length})</h3>
-        <div class="field-hint" style="margin:-4px 0 10px;">These bank messages mention OMR but weren't recognised. Add them yourself or dismiss.</div>
-        ${EXP.unparsed.map(u=> `<div class="unparsed">${esc(u.text)}<div class="btn-row"><button class="btn small" data-unadd="${esc(u.id)}">${icon('plus',13)} Add</button><button class="btn small ghost" data-undis="${esc(u.id)}">Dismiss</button></div></div>`).join('')}
-      </div>` : ''}
-    </div>
-    <div class="card">
-      <h3>${icon('receipt',15)} Transactions</h3>
-      ${rows || `<div class="empty-msg">${icon('sms',22)}${EXP.loaded ? 'No expenses this month yet' : 'Loading…'}</div>`}
-    </div>
-    <div class="fab-space"></div>
-  `;
-  el.querySelectorAll('[data-expmonth]').forEach(b=> b.addEventListener('click', ()=>{ expMonth = b.dataset.expmonth; renderExpenses(); }));
-  el.querySelectorAll('[data-exp]').forEach(r=> r.addEventListener('click', ()=> openExpenseSheet(EXP.items.find(x=> x.id===r.dataset.exp))));
-  document.getElementById('expPasteBtn').addEventListener('click', openPasteSheet);
-  document.getElementById('expAddBtn').addEventListener('click', ()=> openExpenseSheet(null));
-  el.querySelectorAll('[data-unadd]').forEach(b=> b.addEventListener('click', ()=>{
-    const u = EXP.unparsed.find(x=> x.id===b.dataset.unadd); if(!u) return;
-    const a = /\b(?:OMR|RO)\s*([\d,]+(?:\.\d+)?)/i.exec(u.text);
-    openExpenseSheet(null, {amount: a ? Number(a[1].replace(/,/g,'')) : '', note: u.text.slice(0,120), dismissUnparsed: u.id});
-  }));
-  el.querySelectorAll('[data-undis]').forEach(b=> b.addEventListener('click', async ()=>{
-    try{ await expApi('DELETE', {unparsedId: b.dataset.undis}); }catch(e){ return alert('Could not dismiss — check your connection.'); }
-    await loadExpenses();
-  }));
-}
-
-function openPasteSheet(){
-  openSheet(`
-    <h3>${icon('sms',18)} Paste bank SMS</h3>
-    <label>Message</label>
-    <textarea id="smsText" rows="5" placeholder="Card ****** used for OMR 2.900 at … on 24/10/2026 20:49:07"></textarea>
-    <div class="sms-preview" id="smsPrev">Paste a Bank Muscat message — the amount, place and date are read automatically.</div>
-    <div class="actions"><button class="btn ghost" id="smsCancel">Cancel</button><button class="btn block" id="smsAdd" disabled>Add expense</button></div>
-  `);
-  const ta = document.getElementById('smsText'), prev = document.getElementById('smsPrev'), add = document.getElementById('smsAdd');
-  const update = ()=>{
-    const r = globalThis.BaitSMS ? BaitSMS.parse(ta.value, EXP.rules||{}) : {ok:false, reason:'unrecognised'};
-    prev.className = 'sms-preview' + (ta.value.trim() ? (r.ok ? ' ok' : ' bad') : '');
-    add.disabled = !r.ok;
-    if(!ta.value.trim()) prev.textContent = 'Paste a Bank Muscat message — the amount, place and date are read automatically.';
-    else if(r.ok){ const x = r.expense; prev.innerHTML = `<b>${expAmountHtml(x)}</b> · <b>${esc(nice(x.merchant))}</b><br>${formatDMY(x.date)}${x.time? ' '+x.time:''} · ${expCat(x.category).label}`; }
-    else prev.textContent = r.reason==='secret' ? 'This looks like an OTP / security message — it is never saved.' : 'Not recognised. Use "Add manually" instead.';
-  };
-  ta.addEventListener('input', update);
-  document.getElementById('smsCancel').addEventListener('click', closeSheet);
-  add.addEventListener('click', async ()=>{
-    add.disabled = true;
-    try{
-      const r = await expApi('POST', {text: ta.value});
-      if(r.added){ closeSheet(); expMonth = monthKey(r.expense.date) || expMonth; await loadExpenses(); }
-      else { prev.className = 'sms-preview bad'; prev.textContent = r.reason==='duplicate' ? 'Already recorded — this message was added before.' : 'Not recognised.'; }
-    }catch(e){ prev.className = 'sms-preview bad'; prev.textContent = 'Could not save — check your connection.'; add.disabled = false; }
-  });
-  setTimeout(()=> ta.focus(), 50);
-}
-
-function openExpenseSheet(x, prefill){
-  const editing = !!x;
-  const cur = x || {date: todayISO(), time:'', amount:'', merchant:'', category:'other', type:'debit', note:'', currency:'OMR', ...(prefill||{})};
-  const df = (fid, v)=> `<div class="date-field"><input type="date" id="${fid}" value="${esc(v||'')}"><div class="date-display placeholder" id="${fid}Display"></div></div>`;
-  openSheet(`
-    <h3>${icon(EXP_ICON[cur.category]||'wallet',18)} ${editing ? 'Edit expense' : 'Add expense'}</h3>
-    <label>Place / description</label><input id="ex-merchant" value="${esc(editing ? nice(cur.merchant) : cur.merchant)}" placeholder="e.g. Al Faiha Kitchen">
-    <div class="row2">
-      <div><label>Amount (${(cur.currency||'OMR')==='OMR' ? rialIcon(11) : esc(cur.currency)})</label><input type="number" step="0.001" min="0" id="ex-amount" value="${esc(cur.amount)}" placeholder="0.000"></div>
-      <div><label>Type</label><select id="ex-type"><option value="debit" ${cur.type!=='refund'?'selected':''}>Expense</option><option value="refund" ${cur.type==='refund'?'selected':''}>Refund</option></select></div>
-    </div>
-    <div class="row2">
-      <div><label>Date</label>${df('ex-date', cur.date)}</div>
-      <div><label>Time</label><input type="time" id="ex-time" value="${esc(cur.time||'')}"></div>
-    </div>
-    <label>Category</label><select id="ex-cat">${expCats().map(c=> `<option value="${c.key}" ${cur.category===c.key?'selected':''}>${c.label}</option>`).join('')}</select>
-    <label>Note</label><input id="ex-note" value="${esc(cur.note||'')}" placeholder="Optional">
-    ${editing && x.raw ? `<div class="field-hint" style="margin-top:10px;">${icon('sms',12)} ${esc(x.raw)}</div>` : ''}
-    <div class="field-hint" id="ex-hint">${editing ? 'Saves automatically. Changing the category also applies to future purchases at this place.' : 'Fill in the amount and date — it saves automatically.'}</div>
-    <div class="actions">${editing ? `<button class="btn danger" id="exDel">Delete</button>` : ''}<button class="btn block" id="exDone">Done</button></div>
-  `);
-  syncDateDisplay('ex-date');
-  const v = (i)=> (document.getElementById(i)||{}).value || '';
-  let id = editing ? x.id : null, busy = Promise.resolve(), dirty = false;
-  const data = ()=> ({merchant:v('ex-merchant').trim(), amount:Number(v('ex-amount')), type:v('ex-type'), date:v('ex-date'), time:v('ex-time'), category:v('ex-cat'), note:v('ex-note').trim()});
-  const hint = (t)=>{ const e = document.getElementById('ex-hint'); if(e) e.textContent = t; };
-  function persist(){
-    const d = data();
-    if(!(d.amount > 0) || !d.date) return busy;
-    busy = busy.then(async ()=>{
-      try{
-        if(!id){ const r = await expApi('POST', {item:d, dismissUnparsed: prefill && prefill.dismissUnparsed}); id = r.item.id; EXP.items.push(r.item); }
-        else{
-          const before = EXP.items.find(y=> y.id===id) || {};
-          const patch = {...d}; if(patch.category === before.category) delete patch.category;
-          const r = await expApi('PUT', {id, patch}); const i = EXP.items.findIndex(y=> y.id===id); if(i>-1) EXP.items[i] = r.item;
-          if(r.changedOthers) hint(`Saved ✓ — also updated ${r.changedOthers} other purchase${r.changedOthers>1?'s':''} at this place.`); else hint('Saved ✓');
-        }
-        dirty = true;
-      }catch(e){ hint('Could not save — check your connection.'); }
-    });
-    return busy;
-  }
-  const deb = debounce(persist, 600);
-  ['ex-merchant','ex-amount','ex-note','ex-time'].forEach(i=> document.getElementById(i).addEventListener('input', deb));
-  ['ex-type','ex-cat'].forEach(i=> document.getElementById(i).addEventListener('change', persist));
-  document.getElementById('ex-date').addEventListener('change', ()=>{ syncDateDisplay('ex-date'); persist(); });
-  activeFlush = ()=>{ persist().then(()=>{ if(dirty) loadExpenses(); }); };
-  document.getElementById('exDone').addEventListener('click', closeSheet);
-  const del = document.getElementById('exDel');
-  if(del) del.addEventListener('click', async ()=>{
-    if(!confirm('Delete this expense?')) return;
-    activeFlush = null;
-    try{ await expApi('DELETE', {id}); }catch(e){ return hint('Could not delete — check your connection.'); }
-    closeSheet(); loadExpenses();
-  });
-}
-
-async function updateSmsUI(){
-  const h = document.getElementById('smsHint'), hook = document.getElementById('smsHook'), copy = document.getElementById('smsCopy');
-  if(!h) return;
-  try{
-    const d = await expApi('GET', null, '?setup=1');
-    if(!d.webhook){ h.textContent = 'Not set up on the server yet.'; return; }
-    h.innerHTML = 'Your phone sends each Bank Muscat SMS to this private link (set up once in <b>MacroDroid</b>). Keep it private.';
-    hook.textContent = d.webhook; hook.style.display = ''; copy.style.display = '';
-    copy.onclick = async ()=>{ try{ await navigator.clipboard.writeText(d.webhook); copy.innerHTML = `${icon('copy',14)} Copied ✓`; }catch(e){ const r = document.createRange(); r.selectNodeContents(hook); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } };
-  }catch(e){ h.textContent = 'Could not load — check your connection.'; }
-}
 
 /* ============ APP LOCK (fingerprint / face via the phone) ============
    Uses Web Authentication with the phone's built-in screen lock. Nothing biometric
